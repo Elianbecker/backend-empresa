@@ -35,7 +35,7 @@ router.post(
   }
 );
 
-// POST /auth/login
+
 router.post(
   '/login',
   [

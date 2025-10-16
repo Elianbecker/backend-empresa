@@ -1,21 +1,16 @@
- var createError = require('http-errors');
-var express = require('express');
-var path = require('path');
-var cookieParser = require('cookie-parser');
-var logger = require('morgan');
+ const createError = require('http-errors');
+const express = require('express');
+const path = require('path');
+const cookieParser = require('cookie-parser');
+const logger = require('morgan');
 
-var indexRouter = require('./routes/index');
-var usersRouter = require('./routes/users');
-var authRouter = require('./routes/auth');
-var cardsRouter = require('./routes/cards');
+const empleadosRouter = require('./routes/empleados');
+const authRouter = require('./routes/auth');       
 
 const { sequelize } = require('./models');
 
-var app = express();
+const app = express();
 
-
-app.set('views', path.join(__dirname, 'views'));
-app.set('view engine', 'ejs');
 
 app.use(logger('dev'));
 app.use(express.json());
@@ -23,35 +18,32 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
-app.use('/', indexRouter);
-app.use('/users', usersRouter);
+
+app.use('/empleados', empleadosRouter);
 app.use('/auth', authRouter);
-app.use('/cards', cardsRouter);
 
 
 (async () => {
   try {
     await sequelize.sync();
-    console.log('Database synchronized');
+    console.log('Database sincronizada');
   } catch (e) {
-    console.error('Database sync error:', e);
+    console.error('Database error de sincronizacion:', e);
   }
 })();
 
 
-app.use(function(req, res, next) {
-  next(createError(404));
+app.use((req, res, next) => {
+  res.status(404).json({ mensaje: 'Ruta no encontrada' });
 });
 
 
-app.use(function(err, req, res, next) {
-  
-  res.locals.message = err.message;
-  res.locals.error = req.app.get('env') === 'development' ? err : {};
-
-  
-  res.status(err.status || 500);
-  res.render('error');
+app.use((err, req, res, next) => {
+  res.status(err.status || 500).json({ error: err.message });
 });
+
+
+const PORT = process.env.PORT || 4000;
+app.listen(PORT, () => console.log(`Servidor corriendo en puerto ${PORT}`));
 
 module.exports = app;

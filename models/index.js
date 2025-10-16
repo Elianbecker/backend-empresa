@@ -1,23 +1,23 @@
  const { Sequelize } = require('sequelize');
 const path = require('path');
+const fs = require('fs');
 
 const isTest = process.env.NODE_ENV === 'test';
 
-
 const sequelize = new Sequelize({
-  dialect: process.env.DB_DIALECT || 'sqlite',
-  storage: process.env.DB_STORAGE || path.join(__dirname, '..', (isTest ? 'test.sqlite' : 'database.sqlite')),
+  dialect: process.env.DB_DIALECT || 'mysql',
+  host: process.env.DB_HOST || '127.0.0.1',
+  port: Number(process.env.DB_PORT || 3306),
+  username: process.env.DB_USERNAME || 'admin',
+  password: process.env.DB_PASSWORD || 'root',
+  database: process.env.DB_NAME || 'ICARO_0225',
   logging: false,
 });
 
 
-const User = require('./user')(sequelize);
-const Card = require('./card')(sequelize);
+const Empleado = require('./empleado')(sequelize, Sequelize.DataTypes);
 
 
-User.hasMany(Card, { foreignKey: 'user_id', as: 'cards' });
-Card.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
-
-const db = { sequelize, Sequelize, User, Card };
+const db = { sequelize, Sequelize, Empleado };
 
 module.exports = db;
